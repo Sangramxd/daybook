@@ -1,7 +1,7 @@
 // Bundle with Three.js 0.188.0 using esbuild --bundle --minify --format=esm
 import * as T from 'three'
 
-export async function mount(canvas,context,stage){
+export async function mount(canvas,context,stage,invalidate){
  const renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
  renderer.setPixelRatio(Math.min(devicePixelRatio,2))
  const scene=new T.Scene(), fan=new T.Group()
@@ -74,27 +74,23 @@ export async function mount(canvas,context,stage){
   card.add(shadow,panel)
   fan.add(card)
  })
- let frame=0,playing=false
- function draw(ms){
-  if(!playing)return
-  const t=ms*.00063
-  fan.rotation.y=.095*Math.sin(t)
-  fan.rotation.x=.04*Math.cos(t)
-  fan.position.y=.09*Math.sin(t*1.3)
+ let last=-1
+ function draw(progress){
+  if(progress===last)return
+  last=progress
+  fan.rotation.y=.24*progress
+  fan.rotation.x=.04-.12*progress
   renderer.render(scene,camera)
-  frame=requestAnimationFrame(draw)
  }
- const resize=new ResizeObserver(()=>renderer.setSize(stage.clientWidth,stage.clientHeight,false))
+ const resize=new ResizeObserver(()=>{
+  renderer.setSize(stage.clientWidth,stage.clientHeight,false)
+  last=-1
+  invalidate()
+ })
  resize.observe(stage)
  renderer.setSize(stage.clientWidth,stage.clientHeight,false)
- function play(on){
-  if(on===playing)return
-  playing=on
-  if(on)frame=requestAnimationFrame(draw)
-  else cancelAnimationFrame(frame)
- }
- return {play,dispose(){
-  play(false);resize.disconnect()
+ return {draw,dispose(){
+  resize.disconnect()
   fan.traverse(o=>o.material?.dispose())
   textures.forEach(t=>t.dispose())
   glass.dispose();quad.dispose();renderer.dispose()

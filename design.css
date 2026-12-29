@@ -182,3 +182,44 @@ article:hover progress { transform: scaleY(1.25) }
 }
 @media(prefers-reduced-motion:reduce){progress{transition:none}button:active,summary:active,article:hover progress{transform:none}}
 @media(prefers-reduced-motion:no-preference){.pending:not(.enter){opacity:0}.enter progress{animation-fill-mode:backwards}}
+
+/* The fixed ink plane moves at 18% of the native scroll speed. */
+body { isolation: isolate }
+#backdrop {
+  position: fixed; inset: 0 0 -25vh; z-index: -1;
+  background: var(--ink); opacity: 0; pointer-events: none;
+}
+.scrolling :is(header,section,section p) { color: black }
+.scrolling.night :is(header,section,section p) { color: white }
+.night header strong:before { border-color: currentColor }
+.night header :focus-visible { outline-color: currentColor }
+#paper {
+  display: grid; grid-column: 1/-1; grid-template-columns: subgrid;
+  background: var(--paper); margin-inline: calc(-1 * var(--margin));
+  padding-inline: var(--margin);
+}
+#track {
+  display: grid; grid-column: 1/-1; grid-template-columns: subgrid;
+  margin-block: var(--s5); min-width: 0;
+}
+#track main { margin: 0; align-self: start }
+@media (prefers-reduced-motion:no-preference) {
+  .scrolling #track { grid-template-rows: auto 100dvh }
+  .scrolling main {
+    position: sticky; top: var(--s4);
+    min-height: calc(100dvh - var(--s4));
+    align-content: start;
+  }
+  .scrolling #feed article:first-of-type p+p { overflow: clip }
+  .scrolling #feed article:first-of-type p+p span {
+    display: block;
+    transform: translateY(calc((1 - var(--step, 1)) * 100%));
+  }
+  .scrolling aside article:first-of-type progress {
+    transition: none;
+    transform: scaleX(var(--fill, 1));
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  #reading { display: none }
+}

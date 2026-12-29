@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daybook — Progress journal</title>
-<link rel="stylesheet" href="design.css?v=e98c52e8">
+<link rel="stylesheet" href="design.css?v=8a325e0b">
+<div id="backdrop" aria-hidden="true"></div>
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
 <section><h1 aria-label="Daily journal">Daily journal</h1><p>What I finished, what I learned and where I’m headed.</p>
 <button class="primary" type="button" aria-controls="feed">View updates →</button>
@@ -43,25 +44,25 @@
     }
     heading.replaceChildren(words)
     const animations = []
-    function enter(element, delay, duration, blur) {
+    function enter(element, delay, duration) {
       animations.push(element.animate([
-        { opacity: 0, transform: 'translateY(10px)', filter: 'blur(' + blur + 'px)' },
-        { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }
+        { opacity: 0, transform: 'translateY(10px)' },
+        { opacity: 1, transform: 'translateY(0)' }
       ], { delay, duration, easing: 'ease-out', fill: 'backwards' }))
     }
-    letters.forEach((letter, i) => enter(letter, i * 30, 660 - (letters.length - 1) * 30, 3))
-    enter(sentence, 660, 270, 0)
-    enter(document.querySelector('.primary'), 930, 270, 0)
+    letters.forEach((letter, i) => enter(letter, i * 30, 660 - (letters.length - 1) * 30))
+    enter(sentence, 660, 270)
+    enter(document.querySelector('.primary'), 930, 270)
     const finish = () => animations.forEach(animation => animation.cancel())
     preference.addEventListener('change', finish, {once:true})
     addEventListener('hashchange', finish, {once:true})
   }
 }
 </script>
-<details><summary></summary><span></span></details>
-<main><div id="feed" tabindex="-1"></div><aside></aside></main>
-<footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer>
-<script src="motion.js?v=c329c5fb"></script><script src="entries.js"></script>
+<div id="paper"><details><summary></summary><span></span></details>
+<div id="track"><main><div id="feed" tabindex="-1"></div><aside></aside></main></div>
+<footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer></div>
+<script src="motion.js?v=75179d70"></script><script src="entries.js"></script>
 <script>
 const $=s=>document.querySelector(s)
 const rows=entries.slice().reverse().sort((a,b)=>b[0].localeCompare(a[0]))
@@ -72,7 +73,7 @@ function render(){
  $('main').className=view?'goals':''
  document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(view))))
  $('#feed').innerHTML='<div class="row"><h2>'+(focus?esc(focus):'Latest updates')+'</h2>'+(focus?'<a href="#journal">Show all</a>':'')+'</div>'+rows.filter(e=>!focus||e[1]===focus).map(([date,g,n,t,u,h,note,next])=>
- '<article><div class="row"><time>'+new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button></div><h3>'+esc(h)+'</h3><p>'+esc(note)+'</p><p><b>Up next · </b>'+esc(next)+'</p></article>').join('')
+ '<article><div class="row"><time>'+new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button></div><h3>'+esc(h)+'</h3><p>'+esc(note)+'</p><p><span><b>Up next · </b>'+esc(next)+'</span></p></article>').join('')
  $('aside').innerHTML='<h2>'+(view?'All goals':'Goal progress')+'</h2>'+goals.map((g,i)=>{
  const [, ,n,t,u,,,next]=rows.find(e=>e[1]===g)
  return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates →</a></article>'}).join('')
