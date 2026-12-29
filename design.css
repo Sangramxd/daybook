@@ -28,9 +28,10 @@
   --tracks: repeat(var(--columns), minmax(0, 1fr));
   --header: var(--s6);
   --accent: #f66133;
-  --ink: #252522;
-  --paper: #faf9f6;
-  --line: #deddd7;
+  --ink: #241c19;
+  --soft: #665750;
+  --paper: #fffbf9;
+  --line: #d9ccc5;
 }
 * { box-sizing: border-box }
 body, #grid-guide {
@@ -56,7 +57,7 @@ header, section, main, footer {
   grid-template-columns: subgrid;
 }
 #grid-guide { position: fixed; inset: 0; z-index: 10; pointer-events: none }
-#grid-guide i { background: #2563eb14; border-inline: 1px solid #2563eb55 }
+#grid-guide i { background: var(--line); opacity: .45 }
 header, footer { align-items: center }
 header { height: var(--header) }
 header strong, footer strong { grid-column: 1/7 }
@@ -69,11 +70,13 @@ strong:before {
   background: var(--accent); border-radius: 30px 30px 0 0;
   margin-right: var(--s2); border-bottom: 3px solid var(--ink);
 }
+footer strong:before { background: var(--soft) }
+:focus-visible { outline-color: var(--ink) }
 a { color: inherit; text-decoration: none }
 nav, footer, aside a { font-size: var(--type-label) }
 nav a { padding-block: var(--s2) }
 nav a[aria-current=true], a:hover, aside a { text-decoration: underline }
-nav a[aria-current=true] { text-underline-offset: var(--s2) }
+nav a[aria-current=true] { text-underline-offset: var(--s2); text-decoration-color: var(--accent); text-decoration-thickness: 2px }
 footer { border-top: 1px solid var(--line); padding-block: var(--s4) }
 
 section {
@@ -89,36 +92,33 @@ h1,h2,h3 { font-size: var(--type-section); line-height: 1.1; margin: 0; letter-s
 h1 { font-size: var(--type-headline); letter-spacing: -.045em; line-height: 1 }
 h3 { font-size: var(--type-entry); margin-block: var(--s3) }
 p, details span, article h3 { max-inline-size: 60ch }
-p, time { margin: 0; color: #585752 }
+p, time { margin: 0; color: var(--soft) }
 section p { text-wrap: balance }
 button {
   border: none; border-radius: 30px; cursor: pointer; color: inherit;
-  padding: var(--s2) var(--s3); background: #eeece5;
+  padding: var(--s2) var(--s3); background: var(--paper);
 }
 time,button { font-family: inherit; font-size: var(--type-label); font-weight: 700; line-height: 1.5; letter-spacing: .045em; text-transform: uppercase }
 .primary {
   justify-self: start;
-  background: var(--ink); color: white;
+  background: var(--accent); color: var(--ink);
   letter-spacing: 0; text-transform: none;
-  padding: var(--s3) var(--s4); transition: background .18s;
+  padding: var(--s3) var(--s4);
 }
-button:hover,summary:hover { box-shadow: inset 0 -2px var(--accent) }
+button:hover,summary:hover { text-decoration: underline }
 button:active,summary:active { transform: scale(.96) }
-.primary:hover { background: #41413e; box-shadow: none }
+.primary:hover { text-underline-offset: var(--s1) }
 canvas {
   position: absolute; bottom: 0; left: 0; width: 100%; height: min(21svh,calc(var(--s6) * 2));
-  pointer-events: none; opacity: .38;
-  background: radial-gradient(circle at 60% 45%,var(--accent) 0 20%,transparent 20.4%),linear-gradient(165deg,transparent 60%,#77756e 60% 75%,#373733 75%);
-  mask-image: linear-gradient(to bottom,transparent,#000 40%),linear-gradient(to right,transparent,#000 25%,#000 85%,transparent);
-  mask-composite: intersect;
+  pointer-events: none;
+  background: var(--paper);
 }
-canvas.ready { background: none }
 details { margin-top: var(--s5); font-size: var(--type-label) }
 summary { list-style: none; cursor: pointer; letter-spacing: .045em; text-transform: uppercase; font-weight: bold; width: fit-content }
 summary::-webkit-details-marker { display: none }
 details[open] span { display: block; margin-top: var(--s2) }
 .done b:before, summary:before {
-  content: ""; display: inline-block; background: var(--accent);
+  content: ""; display: inline-block; background: var(--soft);
   width: 9px; height: 9px; border-radius: 50%; margin-right: var(--s2);
 }
 
@@ -130,18 +130,18 @@ aside { grid-column: 9/-1 }
 article { border-top: 1px solid var(--line); padding-block: var(--s4); margin-top: var(--s4) }
 article p { white-space: pre-line }
 article p+p { margin-top: var(--s3) }
-aside article { background: #eeece5; padding: var(--s4); border: 0; border-radius: 18px }
+aside article { background: var(--paper); padding: var(--s4); border-top: 1px solid var(--line) }
 aside h3 { margin-top: 0 }
 progress {
   appearance: none; border: 0; width: 100%; height: 10px; border-radius: 10px;
-  overflow: hidden; margin-block: var(--s3); background: #d8d6ce;
+  overflow: hidden; margin-block: var(--s3); background: var(--line);
   transition: transform .3s; transform-origin: left;
 }
-progress::-webkit-progress-bar { background: #d8d6ce }
-progress::-webkit-progress-value { background: var(--accent) }
-progress::-moz-progress-bar { background: var(--accent) }
+progress::-webkit-progress-bar { background: var(--line) }
+progress::-webkit-progress-value { background: var(--soft) }
+progress::-moz-progress-bar { background: var(--soft) }
 article:hover progress { transform: scaleY(1.25) }
-#reading { position: fixed; inset: 0 0 auto; height: 3px; background: var(--accent); z-index: 3; transform-origin: left; transform: scaleX(0) }
+#reading { position: fixed; inset: 0 0 auto; height: 3px; background: var(--soft); z-index: 3; transform-origin: left; transform: scaleX(0) }
 @media (max-width: 990px) {
   aside { grid-column: 8/-1 }
 }
@@ -164,7 +164,7 @@ article:hover progress { transform: scaleY(1.25) }
 .enter.done b:before,details[open] summary:before{animation:pulse .7s .35s}
 @keyframes rise{from{opacity:0;transform:translateY(var(--s3))}}
 @keyframes fill{from{transform:scaleX(0)}}
-@keyframes pulse{50%{box-shadow:0 0 0 7px #f6613333}}
+@keyframes pulse{50%{transform:scale(1.5)}}
 }
 @media(prefers-reduced-motion:reduce){progress{transition:none}button:active,summary:active,article:hover progress{transform:none}}
 @media(prefers-reduced-motion:no-preference){.pending:not(.enter){opacity:0}.enter progress{animation-fill-mode:backwards}}
