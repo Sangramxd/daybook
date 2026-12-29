@@ -1,14 +1,15 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daybook — Progress journal</title>
-<link rel="stylesheet" href="design.css?v=5914b4f9">
+<link rel="stylesheet" href="design.css?v=e98c52e8">
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
-<section><canvas width="1050" height="580" aria-hidden="true"></canvas><h1></h1><p></p>
-<button class="primary" type="button" aria-controls="feed">View updates →</button></section>
+<section><h1></h1><p></p>
+<button class="primary" type="button" aria-controls="feed">View updates →</button>
+<div id="showcase" aria-hidden="true"></div></section>
 <details><summary></summary><span></span></details>
 <main><div id="feed" tabindex="-1"></div><aside></aside></main>
 <footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer>
-<script src="motion.js?v=c71d3ed6"></script><script src="entries.js"></script>
+<script src="motion.js?v=c329c5fb"></script><script src="entries.js"></script>
 <script>
 const $=s=>document.querySelector(s)
 const rows=entries.slice().reverse().sort((a,b)=>b[0].localeCompare(a[0]))
