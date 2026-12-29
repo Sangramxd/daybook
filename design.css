@@ -1,4 +1,21 @@
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("fonts/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
 :root {
+  --type-headline: clamp(2rem, .5rem + 9.75vw, 8.25rem);
+  --type-section: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --type-entry: 1.5rem;
+  --type-body: 1.125rem;
+  --type-label: .875rem;
   --s1: 4px;
   --s2: 8px;
   --s3: 16px;
@@ -25,7 +42,9 @@ body, #grid-guide {
 body {
   background: var(--paper);
   color: var(--ink);
-  font: 16px/1.55 Arial,sans-serif;
+  font-family: "JetBrains Mono", monospace;
+  font-size: var(--type-body);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 header, section, details, main, footer {
@@ -44,15 +63,14 @@ header strong, footer strong { grid-column: 1/7 }
 nav, footer a { grid-column: 7/-1; justify-self: end }
 nav, .row { display: flex; align-items: center; gap: var(--s4) }
 .row { justify-content: space-between; flex-wrap: wrap; row-gap: var(--s2) }
-strong { font: bold 26px Georgia; letter-spacing: -1px }
-header strong { font-size: 23px }
+strong { font-size: var(--type-body); font-weight: 700; letter-spacing: -.035em }
 strong:before {
   content: ""; display: inline-block; width: 28px; height: 15px;
   background: var(--accent); border-radius: 30px 30px 0 0;
   margin-right: var(--s2); border-bottom: 3px solid var(--ink);
 }
 a { color: inherit; text-decoration: none }
-nav, footer, aside a { font-size: 14px }
+nav, footer, aside a { font-size: var(--type-label) }
 nav a { padding-block: var(--s2) }
 nav a[aria-current=true], a:hover, aside a { text-decoration: underline }
 nav a[aria-current=true] { text-underline-offset: var(--s2) }
@@ -67,22 +85,21 @@ section {
   row-gap: var(--s4);
 }
 section > * { grid-column: 1/-1 }
-h1,h2,h3 { font: normal 38px/1.08 Georgia; margin: 0; letter-spacing: -1.2px }
-h1 { font-size: clamp(3rem,10vw,8.5rem); letter-spacing: -.059em; line-height: 1.04 }
-h3 { font-size: 30px; margin-block: var(--s3) }
-p, details span, article h3 { max-inline-size: 52ch }
+h1,h2,h3 { font-size: var(--type-section); line-height: 1.1; margin: 0; letter-spacing: -.035em }
+h1 { font-size: var(--type-headline); letter-spacing: -.045em; line-height: 1 }
+h3 { font-size: var(--type-entry); margin-block: var(--s3) }
+p, details span, article h3 { max-inline-size: 60ch }
 p, time { margin: 0; color: #585752 }
-section p { font: clamp(17px,1.55vw,22px)/1.5 Arial,sans-serif; text-wrap: balance }
+section p { text-wrap: balance }
 button {
   border: none; border-radius: 30px; cursor: pointer; color: inherit;
   padding: var(--s2) var(--s3); background: #eeece5;
 }
-time,button { font: bold 12px/1.5 monospace; letter-spacing: 1px; text-transform: uppercase }
-button { font-size: 10px }
+time,button { font-family: inherit; font-size: var(--type-label); font-weight: 700; line-height: 1.5; letter-spacing: .045em; text-transform: uppercase }
 .primary {
   justify-self: start;
   background: var(--ink); color: white;
-  font: 600 16px/1.4 Arial,sans-serif; letter-spacing: 0; text-transform: none;
+  letter-spacing: 0; text-transform: none;
   padding: var(--s3) var(--s4); transition: background .18s;
 }
 button:hover,summary:hover { box-shadow: inset 0 -2px var(--accent) }
@@ -96,8 +113,8 @@ canvas {
   mask-composite: intersect;
 }
 canvas.ready { background: none }
-details { margin-top: var(--s5); font: 12px monospace }
-summary { list-style: none; cursor: pointer; letter-spacing: 1px; text-transform: uppercase; font-weight: bold; width: fit-content }
+details { margin-top: var(--s5); font-size: var(--type-label) }
+summary { list-style: none; cursor: pointer; letter-spacing: .045em; text-transform: uppercase; font-weight: bold; width: fit-content }
 summary::-webkit-details-marker { display: none }
 details[open] span { display: block; margin-top: var(--s2) }
 .done b:before, summary:before {
@@ -111,7 +128,7 @@ aside { grid-column: 9/-1 }
 .goals aside { grid-column: 1/6; grid-row: 1 }
 .goals #feed { grid-column: 7/-1 }
 article { border-top: 1px solid var(--line); padding-block: var(--s4); margin-top: var(--s4) }
-article p { font-size: 17px; line-height: 1.7; white-space: pre-line }
+article p { white-space: pre-line }
 article p+p { margin-top: var(--s3) }
 aside article { background: #eeece5; padding: var(--s4); border: 0; border-radius: 18px }
 aside h3 { margin-top: 0 }
@@ -127,17 +144,19 @@ article:hover progress { transform: scaleY(1.25) }
 #reading { position: fixed; inset: 0 0 auto; height: 3px; background: var(--accent); z-index: 3; transform-origin: left; transform: scaleX(0) }
 @media (max-width: 990px) {
   aside { grid-column: 8/-1 }
-  h2 { font-size: 32px }
 }
 @media (max-width: 760px) {
-  :root { --columns: 4; --margin: 20px; --header: calc(var(--s5) + var(--s4)) }
+  :root {
+  --type-headline: clamp(2rem, .5rem + 9.75vw, 8.25rem);
+  --type-section: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
+  --type-entry: 1.5rem;
+  --type-body: 1.125rem;
+  --type-label: .875rem; --columns: 4; --margin: 20px; --header: calc(var(--s5) + var(--s4)) }
   header strong, footer strong { grid-column: 1/3 }
   nav, footer a { grid-column: 3/-1 }
   nav { gap: var(--s3) }
-  h1 { font-size: clamp(42px,15vw,88px) }
   canvas { height: min(19svh,146px) }
   #feed, aside, .goals #feed, .goals aside { grid-column: 1/-1 }
-  article p { font-size: 16px }
 }
 @media(prefers-reduced-motion:no-preference){
 .enter{animation:rise .55s both ease-out;animation-delay:var(--delay)}
