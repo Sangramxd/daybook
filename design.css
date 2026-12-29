@@ -11,6 +11,9 @@
   font-display: swap;
 }
 :root {
+  --interaction-time: 150ms;
+  --interaction-ease: cubic-bezier(.2,.7,.3,1);
+  --interaction: var(--interaction-time) var(--interaction-ease);
   --type-headline: clamp(2rem, .5rem + 9.75vw, 8.25rem);
   --type-section: clamp(1.75rem, 1.5rem + 1vw, 2.25rem);
   --type-entry: 1.5rem;
@@ -75,7 +78,7 @@ footer strong:before { background: var(--soft) }
 a { color: inherit; text-decoration: none }
 nav, footer, aside a { font-size: var(--type-label) }
 nav a { padding-block: var(--s2) }
-nav a[aria-current=true], a:hover, aside a { text-decoration: underline }
+nav a[aria-current=true], aside a { text-decoration: underline }
 nav a[aria-current=true] { text-underline-offset: var(--s2); text-decoration-color: var(--accent); text-decoration-thickness: 2px }
 footer { border-top: 1px solid var(--line); padding-block: var(--s4) }
 
@@ -105,9 +108,6 @@ time,button { font-family: inherit; font-size: var(--type-label); font-weight: 7
   letter-spacing: 0; text-transform: none;
   padding: var(--s3) var(--s4);
 }
-button:hover,summary:hover { text-decoration: underline }
-button:active,summary:active { transform: scale(.96) }
-.primary:hover { text-underline-offset: var(--s1) }
 #showcase {
   grid-column: 7/-1;
   grid-row: 1/4;
@@ -149,12 +149,11 @@ aside h3 { margin-top: 0 }
 progress {
   appearance: none; border: 0; width: 100%; height: 10px; border-radius: 10px;
   overflow: hidden; margin-block: var(--s3); background: var(--line);
-  transition: transform .3s; transform-origin: left;
+  transform-origin: left;
 }
 progress::-webkit-progress-bar { background: var(--line) }
 progress::-webkit-progress-value { background: var(--soft) }
 progress::-moz-progress-bar { background: var(--soft) }
-article:hover progress { transform: scaleY(1.25) }
 #reading { position: fixed; inset: 0 0 auto; height: 3px; background: var(--soft); z-index: 3; transform-origin: left; transform: scaleX(0) }
 @media (max-width: 990px) {
   aside { grid-column: 8/-1 }
@@ -180,7 +179,6 @@ article:hover progress { transform: scaleY(1.25) }
 @keyframes fill{from{transform:scaleX(0)}}
 @keyframes pulse{50%{transform:scale(1.5)}}
 }
-@media(prefers-reduced-motion:reduce){progress{transition:none}button:active,summary:active,article:hover progress{transform:none}}
 @media(prefers-reduced-motion:no-preference){.pending:not(.enter){opacity:0}.enter progress{animation-fill-mode:backwards}}
 
 /* The fixed ink plane moves at 18% of the native scroll speed. */
@@ -192,7 +190,6 @@ body { isolation: isolate }
 .scrolling :is(header,section,section p) { color: black }
 .scrolling.night :is(header,section,section p) { color: white }
 .night header strong:before { border-color: currentColor }
-.night header :focus-visible { outline-color: currentColor }
 #paper {
   display: grid; grid-column: 1/-1; grid-template-columns: subgrid;
   background: var(--paper); margin-inline: calc(-1 * var(--margin));
@@ -222,4 +219,62 @@ body { isolation: isolate }
 }
 @media (prefers-reduced-motion:reduce) {
   #reading { display: none }
+}
+
+/* Respond to intentional input without changing the layout. */
+:where(a,button,summary) {
+  display: inline-block;
+  touch-action: manipulation;
+  transition: color var(--interaction), background-color var(--interaction),
+              text-decoration-color var(--interaction), scale var(--interaction);
+}
+.arrow {
+  display: inline-block;
+  transition: transform var(--interaction);
+}
+:where(a,button,summary):focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px var(--paper);
+}
+header nav a { transition-property: text-decoration-color, scale }
+.night header a:focus-visible { box-shadow: 0 0 0 4px var(--ink) }
+.primary { display: inline-grid; place-items: center }
+.primary > span { grid-area: 1/1 }
+.primary[data-state] .label { visibility: hidden }
+.primary[aria-busy=true] { cursor: progress }
+.primary[data-state=error] { background: var(--ink); color: var(--paper) }
+article {
+  transition: background-color var(--interaction), border-color var(--interaction);
+}
+article:focus-within { border-color: var(--soft) }
+#showcase { pointer-events: auto }
+#showcase canvas, #showcase img { transition: opacity var(--interaction) }
+@media (hover:hover) and (pointer:fine) {
+  a:hover, summary:hover, button:not(.primary):hover {
+    color: var(--soft);
+    text-decoration: underline;
+    text-underline-offset: var(--s1);
+  }
+  header nav a:hover { color: inherit; text-decoration-color: var(--accent) }
+  .primary:not([data-state]):hover {
+    background-color: color-mix(in srgb,var(--accent) 86%,var(--paper));
+  }
+  article:hover {
+    background-color: color-mix(in srgb,var(--paper) 84%,var(--line));
+    border-color: var(--soft);
+  }
+  #showcase:hover :is(canvas,img) { opacity: .94 }
+}
+@media (prefers-reduced-motion:no-preference) {
+  :is(a,button,summary):is(:active,[data-pressed]) {
+    scale: .97;
+    transition: none;
+  }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  :is(a,button):hover .arrow { transform: translateX(2px) }
+}
+@media (prefers-reduced-motion:reduce) {
+  :root { --interaction-time: 0ms }
 }

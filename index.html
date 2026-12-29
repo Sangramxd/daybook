@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daybook — Progress journal</title>
-<link rel="stylesheet" href="design.css?v=8a325e0b">
+<link rel="stylesheet" href="design.css?v=d57409c4">
 <div id="backdrop" aria-hidden="true"></div>
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
 <section><h1 aria-label="Daily journal">Daily journal</h1><p>What I finished, what I learned and where I’m headed.</p>
-<button class="primary" type="button" aria-controls="feed">View updates →</button>
+<button class="primary" type="button" aria-controls="feed" aria-live="polite" aria-atomic="true"><span class="label">View updates <span class="arrow">→</span></span><span class="status"></span></button>
 <div id="showcase" aria-hidden="true"></div></section>
 <script>
 // Run once, before the external scripts load. The HTML is visible by default.
@@ -61,7 +61,7 @@
 </script>
 <div id="paper"><details><summary></summary><span></span></details>
 <div id="track"><main><div id="feed" tabindex="-1"></div><aside></aside></main></div>
-<footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer></div>
+<footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source <span class="arrow">↗</span></a></footer></div>
 <script src="motion.js?v=75179d70"></script><script src="entries.js"></script>
 <script>
 const $=s=>document.querySelector(s)
@@ -76,13 +76,66 @@ function render(){
  '<article><div class="row"><time>'+new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button></div><h3>'+esc(h)+'</h3><p>'+esc(note)+'</p><p><span><b>Up next · </b>'+esc(next)+'</span></p></article>').join('')
  $('aside').innerHTML='<h2>'+(view?'All goals':'Goal progress')+'</h2>'+goals.map((g,i)=>{
  const [, ,n,t,u,,,next]=rows.find(e=>e[1]===g)
- return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates →</a></article>'}).join('')
+ return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates <span class="arrow">→</span></a></article>'}).join('')
   reveal()
 }
-$('.primary').onclick=()=>{
+// Some touch browsers delay :active until after a finger lifts.
+let pressed
+function releasePress(){
+ pressed?.removeAttribute('data-pressed')
+ pressed=null
+}
+document.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary || event.pointerType==='mouse')return
+ releasePress()
+ pressed=event.target.closest('a,button,summary')
+ pressed?.setAttribute('data-pressed','')
+},{passive:true})
+for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,releasePress)
+const primary=$('.primary')
+let resetStatus
+function feedback(state,message){
+ clearTimeout(resetStatus)
+ primary.dataset.state=state
+ primary.setAttribute('aria-busy',String(state==='loading'))
+ primary.querySelector('.status').textContent=message
+ if(state!=='loading')resetStatus=setTimeout(()=>{
+  delete primary.dataset.state
+  primary.querySelector('.status').textContent=''
+ },1600)
+}
+primary.onclick=()=>{
+ if(primary.dataset.state==='loading')return
  const feed=$('#feed')
- feed.focus({preventScroll:true})
- feed.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})
+ feedback('loading','Loading…')
+ let endTimer,deadline,finished=false
+ function finish(){
+  if(finished)return
+  finished=true
+  clearTimeout(endTimer)
+  clearTimeout(deadline)
+  removeEventListener('scroll',settle)
+  document.removeEventListener('scrollend',finish)
+  const top=feed.getBoundingClientRect().top
+  const visible=feed.querySelector('article') && top>=-1 && top<innerHeight-60
+  if(visible){
+   feedback('success','Updates shown')
+   if(document.activeElement===primary || document.activeElement===document.body)feed.focus({preventScroll:true})
+  }else feedback('error','Try again')
+ }
+ function settle(){
+  clearTimeout(endTimer)
+  endTimer=setTimeout(finish,150)
+ }
+ const nativeEnd='onscrollend' in document
+ if(nativeEnd)document.addEventListener('scrollend',finish)
+ else addEventListener('scroll',settle,{passive:true})
+ deadline=setTimeout(finish,4000)
+ try{
+  feed.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})
+  if(reduced.matches)finish()
+  else if(!nativeEnd)settle()
+ }catch{finish()}
 }
 onhashchange=()=>{render();if(location.hash.includes('/')) $('#feed').scrollIntoView()}
 render()
