@@ -41,7 +41,7 @@ function paint(){
  const noMotion=reduced.matches
  const y=Math.max(0,scrollY)
  const height=innerHeight
- const t=noMotion?0:clamp(y/Math.max(1,opening.offsetHeight))
+ const t=noMotion?0:clamp((y-opening.offsetTop+document.querySelector('header').offsetHeight)/Math.max(1,opening.offsetHeight))
 
  const fullHeight=document.documentElement.scrollHeight
  const art=stage.getBoundingClientRect()

@@ -15,6 +15,10 @@
 
 Open index.html locally to preview. No installation or build needed.
 
+## Landing board
+
+The split-flap board reads entries.js, so a new entry appears on it automatically. It shows the title, the latest entry, progress on that entry's goal and a Mount Fuji made of colour flaps. Edit `messages()` in board.js to change what it says. The grid is 22 by 6 on wide screens and 11 by 8 on phones.
+
 ## Daily diary
 
 Append rows in entries.js to keep existing post links stable. The public site is read-only.
