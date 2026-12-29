@@ -3,9 +3,61 @@
 <title>Daybook — Progress journal</title>
 <link rel="stylesheet" href="design.css?v=e98c52e8">
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
-<section><h1></h1><p></p>
+<section><h1 aria-label="Daily journal">Daily journal</h1><p>What I finished, what I learned and where I’m headed.</p>
 <button class="primary" type="button" aria-controls="feed">View updates →</button>
 <div id="showcase" aria-hidden="true"></div></section>
+<script>
+// Run once, before the external scripts load. The HTML is visible by default.
+{
+  const heading = document.querySelector('h1')
+  const sentence = document.querySelector('section p')
+  const journal = [heading.textContent, sentence.textContent]
+  function showHeading() {
+    const [title, description] = location.hash === '#goals'
+      ? ['My goals', 'Milestones, progress and the next step for each goal.']
+      : journal
+    heading.setAttribute('aria-label', title)
+    heading.textContent = title
+    sentence.textContent = description
+  }
+  showHeading()
+  addEventListener('hashchange', showHeading)
+
+  const preference = matchMedia('(prefers-reduced-motion: reduce)')
+  if (!preference.matches && heading.animate) {
+    const letters = []
+    const words = document.createDocumentFragment()
+    for (const word of heading.textContent.split(' ')) {
+      if (letters.length) words.append(' ')
+      const group = document.createElement('span')
+      group.setAttribute('aria-hidden', 'true')
+      group.style.whiteSpace = 'nowrap'
+      for (const character of word) {
+        const letter = document.createElement('span')
+        letter.style.display = 'inline-block'
+        letter.textContent = character
+        letters.push(letter)
+        group.append(letter)
+      }
+      words.append(group)
+    }
+    heading.replaceChildren(words)
+    const animations = []
+    function enter(element, delay, duration, blur) {
+      animations.push(element.animate([
+        { opacity: 0, transform: 'translateY(10px)', filter: 'blur(' + blur + 'px)' },
+        { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }
+      ], { delay, duration, easing: 'ease-out', fill: 'backwards' }))
+    }
+    letters.forEach((letter, i) => enter(letter, i * 30, 660 - (letters.length - 1) * 30, 3))
+    enter(sentence, 660, 270, 0)
+    enter(document.querySelector('.primary'), 930, 270, 0)
+    const finish = () => animations.forEach(animation => animation.cancel())
+    preference.addEventListener('change', finish, {once:true})
+    addEventListener('hashchange', finish, {once:true})
+  }
+}
+</script>
 <details><summary></summary><span></span></details>
 <main><div id="feed" tabindex="-1"></div><aside></aside></main>
 <footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer>
@@ -18,8 +70,6 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')
 function render(){
  const view=location.hash==='#goals',id=Number(location.hash.split('/')[1]),focus=goals[id]
  $('main').className=view?'goals':''
- $('h1').textContent=view?'My goals':'Daily journal'
- $('section p').textContent=view?'Milestones, progress and the next step for each goal.':'What I finished, what I learned and where I’m headed.'
  document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(view))))
  $('#feed').innerHTML='<div class="row"><h2>'+(focus?esc(focus):'Latest updates')+'</h2>'+(focus?'<a href="#journal">Show all</a>':'')+'</div>'+rows.filter(e=>!focus||e[1]===focus).map(([date,g,n,t,u,h,note,next])=>
  '<article><div class="row"><time>'+new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button></div><h3>'+esc(h)+'</h3><p>'+esc(note)+'</p><p><b>Up next · </b>'+esc(next)+'</p></article>').join('')
