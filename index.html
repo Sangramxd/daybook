@@ -5,31 +5,21 @@
 *{box-sizing:border-box}body{margin:auto;width:min(1080px,90%);background:#faf9f4;color:#202a24;font:16px/1.55 Arial,sans-serif}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:92px}strong{font:bold 26px Georgia;letter-spacing:-1px}strong:before{content:"";display:inline-block;width:28px;height:15px;background:#ff693c;border-radius:30px 30px 0 0;margin-right:9px;border-bottom:3px solid #202a24}a{color:inherit;text-decoration:none}nav{gap:6px;font-size:14px}nav a,button{padding:9px 17px;border-radius:30px}a[aria-current=true],button{background:#202a24;color:white}a:hover{text-decoration:underline}
 section{position:relative;overflow:hidden;border-radius:24px;background:#e5ebd6;padding:48px}small,time,button{font: bold 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}h1,h2,h3{font:normal 38px/1.08 Georgia;margin:0;letter-spacing:-1.2px}h1{font-size:clamp(54px,7vw,88px);letter-spacing:-4px;margin:16px 0}p{margin:0;color:#505b51;max-width:590px}section p{max-width:50%}canvas{position:absolute;right:0;bottom:0;width:48%;height:100%}main{display:grid;grid-template-columns:1.65fr 1fr;gap:7%;margin:52px 0}article{border-top:1px solid #cccfc5;padding:24px 0;margin-top:22px}h3{font-size:30px;margin:16px 0 12px}time{color:#606a60}aside article{background:#ffefd8;padding:24px;border:0;border-radius:18px}aside h3{margin-top:0}progress{appearance:none;border:0;width:100%;height:10px;border-radius:10px;overflow:hidden;margin:18px 0;background:#eadac2}progress::-webkit-progress-bar{background:#eadac2}progress::-webkit-progress-value{background:#f66133}progress::-moz-progress-bar{background:#f66133}button{cursor:pointer;border:none;background:#e5ebd6;color:inherit;font-size:10px}article p+p{margin-top:18px}footer{border-top:1px solid #cccfc5;padding:22px 0;font-size:14px}aside a{font-size:14px;text-decoration:underline}
 @media(max-width:760px){header{height:74px}nav a{padding:7px 12px}section{padding:26px 22px 155px}section p{max-width:none}canvas{width:100%;height:146px}main{display:flex;flex-direction:column;gap:30px;margin:32px 0}main.goals{flex-direction:column-reverse}h2{font-size:32px}.row{flex-wrap:wrap;gap:10px}}
-</style>
-<header><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
-<section><canvas width="1050" height="580" aria-hidden="true"></canvas><small>Personal progress log</small><h1></h1><p></p></section>
+ 
+</style><link rel="stylesheet" href="design.css">
+<header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
+<section><canvas width="1050" height="580" aria-hidden="true"></canvas><details><summary></summary><span></span></details><h1></h1><p></p></section>
 <main><div id="feed"></div><aside></aside></main>
 <footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer>
-<script src="entries.js"></script>
+<script src="motion.js"></script><script src="entries.js"></script>
 <script>
-const $=s=>document.querySelector(s), ctx=$('canvas').getContext('2d')
-ctx.fillStyle='#ff693c';ctx.beginPath();ctx.arc(620,250,166,0,Math.PI*2);ctx.fill()
-;['#acbc88','#718c68','#395f4b','#203f35'].forEach((color,i)=>{
- ctx.fillStyle=color;ctx.beginPath()
- for(let x=0;x<=1050;x++){
- let y=320+82*i+62*Math.sin(x/175+i*1.7)-x*.09+250*Math.exp(-x/130)+2*Math.sin(x*.17)
- ctx.lineTo(x,y)}
- ctx.lineTo(1050,620);ctx.lineTo(0,620);ctx.fill()
-})
+const $=s=>document.querySelector(s)
 const rows=entries.slice().reverse().sort((a,b)=>b[0].localeCompare(a[0]))
 const goals=[...new Set(rows.map(e=>e[1]))]
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')
 function render(){
  const view=location.hash==='#goals',id=Number(location.hash.split('/')[1]),focus=goals[id]
  $('main').className=view?'goals':''
- $('main').style.gridTemplateColumns=view?'1fr 1.65fr':''
- $('aside').style.order=view?-1:0
- if(innerWidth<=760)$('aside').style.order=0
  $('h1').textContent=view?'My goals':'Daily journal'
  $('section p').textContent=view?'Milestones, progress and the next step for each goal.':'What I finished, what I learned and where I’m headed.'
  document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(view))))
@@ -38,6 +28,7 @@ function render(){
  $('aside').innerHTML='<h2>'+(view?'All goals':'Goal progress')+'</h2>'+goals.map((g,i)=>{
  const [, ,n,t,u,,,next]=rows.find(e=>e[1]===g)
  return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates →</a></article>'}).join('')
+  reveal()
 }
-onhashchange=render;matchMedia('(max-width:760px)').onchange=render;render()
+onhashchange=render;render()
 </script></html>
