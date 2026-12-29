@@ -1,5 +1,5 @@
 // Hash routes keep every page directly linkable on GitHub Pages.
-const pages={blog:'Blog',post:'Journal entry',goals:'Goals',work:'Work done',calendar:'Calendar',photos:'Photos',write:'Write an entry'}
+const pages={blog:'Blog',post:'Journal entry',goals:'Goals',work:'Work done',calendar:'Calendar',photos:'Photos'}
 const iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 const day=d=>new Date(d+'T12:00:00')
 const dateLabel=d=>day(d).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})
@@ -10,7 +10,7 @@ const tasks=row=>row[8]??[row[6]]
 const tag=d=>'<time datetime="'+d+'">'+link('calendar/'+d,dateLabel(d))+'</time>'
 const note=text=>'<p>'+esc(text)+'</p>'
 const block=(title,content)=>'<article><h3>'+esc(title)+'</h3>'+content+'</article>'
-const heading=(title,description)=>'<div class="intro"><div class="row"><h1>'+esc(title)+'</h1>'+link('write','Write an entry ↗')+'</div>'+note(description)+'</div>'
+const heading=(title,description)=>'<div class="intro"><div class="row"><h1>'+esc(title)+'</h1>'+'</div>'+note(description)+'</div>'
 const columns=(a,b)=>'<div class="wide">'+a+'</div><div class="rail">'+b+'</div>'
 function goalCard(g){
  const related=rows.filter(r=>r[1]===g)
@@ -47,7 +47,7 @@ function calendar(value){
  const monthTitle=start.toLocaleDateString('en-US',{month:'long',year:'numeric'})
  return heading('Calendar','Select a day to revisit its writing and photographs.')+columns(
  '<div class="row month"><a aria-label="Previous month" href="#'+move(-1)+'">←</a><h2>'+monthTitle+'</h2><a aria-label="Next month" href="#'+move(1)+'">→</a></div><div class="dates">'+grid+'</div><div class="row">'+link('calendar/'+today,'Today')+(rows.length?link('calendar/'+rows[0][0],'Latest entry →'):'')+'</div>',
- '<h2>'+dateLabel(selected)+'</h2>'+(items.length||shots.length?listing(items)+gallery(shots):note('No entries on this day.'))+link('write/'+selected,'Write for this day →'))
+ '<h2>'+dateLabel(selected)+'</h2>'+(items.length||shots.length?listing(items)+gallery(shots):note('No entries on this day.')))
 }
 function renderPage(route){
  const value=location.hash.split('/')[1]||''
@@ -73,7 +73,7 @@ function renderPage(route){
   const future=goals.map(g=>rows.find(r=>r[1]===g&&r[9])).filter(Boolean)
   html=heading('My goals','Milestones, progress and the next step for each goal.')+columns(
    '<h2>In progress</h2>'+(active.map(goalCard).join('')||note('No active goals yet.'))+'<h2>Completed</h2>'+(done.map(goalCard).join('')||note('No completed goals yet.')),
-   '<h2>Future ambitions</h2>'+(future.map(r=>block(r[1],note(r[9]))).join('')||note('Add a longer-term ambition when you write an entry.'))+link('write','Set a goal →'))
+   '<h2>Future ambitions</h2>'+(future.map(r=>block(r[1],note(r[9]))).join('')||note('No long-term ambitions recorded yet.')))
  }else if(route==='work'){
   const list=rows.filter(r=>tasks(r).length)
   const dates=[...new Set(list.map(r=>r[0]))]
@@ -88,68 +88,7 @@ function renderPage(route){
    (photos.length?gallery([...photos].sort((a,b)=>b.date.localeCompare(a.date))):block('No photographs yet',note('The first photograph will appear here and on its date in the calendar.')))+'</div>'
  }
  target.innerHTML=html
- if(route==='write')writeEntry(target,value)
-}
 
-function writeEntry(target,value){
- target.innerHTML='<div class="intro"><h1>Write an entry</h1>'+note('Drafts stay in this browser. Only entries committed to GitHub become public.')+'</div>'+columns(`
- <form id="entry">
- <label>Date<input name="date" type="date" required></label>
- <label>Title<input name="headline" required></label>
- <label>Diary<textarea name="body" rows="7" required placeholder="What stayed with me today?"></textarea></label>
- <label>Work done<textarea name="work" rows="3" placeholder="One finished task per line"></textarea></label>
- <label>Up next<input name="next"></label>
- <fieldset><legend>Goal and ambition · optional</legend>
- <label>Goal<input name="goal" list="known"></label><datalist id="known"></datalist>
- <div class="row"><label>Done<input name="done" type="number" min="0" value="0"></label>
- <label>Target<input name="target" type="number" min="1" value="1"></label>
- <label>Unit<input name="unit" value="steps"></label></div>
- <label>Future ambition<textarea name="future" rows="3" placeholder="Where do I want this to lead?"></textarea></label>
- </fieldset>
- <div class="row"><button type="button" id="save">Save draft</button><button class="primary">Prepare entry</button></div>
- <p role="status" id="notice"></p>
- </form>`,`<h2>Publishing</h2><p>Save a draft to return to it on this device. Saving replaces your previous draft.</p>
- <p>Prepare the entry, copy the generated line and paste it at the end of the entries list in GitHub. Review it before committing. The repo and its history are public.</p>
- <div id="prepared" hidden><label>Entry line<textarea readonly rows="7"></textarea></label><button id="copy">Copy line</button>
- <a target="_blank" rel="noopener" href="https://github.com/Sangramxd/daybook/edit/main/entries.js">Edit entries.js ↗</a></div>`)
- const form=$('#entry'),fields=form.elements,status=$('#notice'),key='daybook.draft.v1'
- for(const g of goals)$('#known').append(new Option(g,g))
- let saved
- try{saved=JSON.parse(localStorage.getItem(key))}catch{}
- if(saved&&(!value||value===saved.date)){
-  for(const field of form.elements)if(field.name)field.value=saved[field.name]??field.value
-  status.textContent='Draft restored from this browser.'
- }else fields.date.value=value||iso(new Date())
- fields.goal.onchange=()=>{
-  const row=rows.find(r=>r[1]===fields.goal.value)
-  if(row){
-   fields.done.value=row[2];fields.target.value=row[3];fields.unit.value=row[4]
-   fields.future.value=rows.find(r=>r[1]===row[1]&&r[9])?.[9]||''
-  }
- }
- form.oninput=()=>{$('#prepared').hidden=true;status.textContent=''}
- $('#save').onclick=()=>{
-  try{
-   localStorage.setItem(key,JSON.stringify(Object.fromEntries(new FormData(form))))
-   status.textContent='Draft saved in this browser.'
-  }catch{status.textContent='Browser storage unavailable. Copy your text before leaving.'}
- }
- form.onsubmit=e=>{
-  e.preventDefault()
-  const f=Object.fromEntries(new FormData(form))
-  if(f.future.trim()&&!f.goal.trim()){status.textContent='Give this ambition a goal name.';fields.goal.focus();return}
-  const data=[f.date,f.goal.trim(),Number(f.done),Number(f.target),f.unit.trim(),f.headline.trim(),f.body.trim(),f.next.trim(),f.work.split('\n').map(s=>s.trim()).filter(Boolean),f.future.trim()]
-  $('#copy').textContent='Copy line'
-  $('#prepared textarea').value=JSON.stringify(data)+','
-  $('#prepared').hidden=false
-  status.textContent='Entry prepared. Nothing has been published.'
-  $('#prepared textarea').focus()
- }
- $('#copy').onclick=async()=>{
-  const out=$('#prepared textarea')
-  try{await navigator.clipboard.writeText(out.value);$('#copy').textContent='Copied'}
-  catch{out.select();$('#copy').textContent='Select and copy'}
- }
 }
 
 function homeLink(route,label){

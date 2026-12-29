@@ -195,3 +195,53 @@ section h1>span{padding-right:.025em}
  #strip .cut:last-child img{object-position:78% center}
  #strip .cut{overflow:hidden}
 }
+
+/* Persistent folio and full-bleed contents spread */
+:root{--mast:clamp(72px,6vw,98px);scroll-padding-top:calc(var(--mast) + 12px)}
+header{position:sticky;top:0;height:var(--mast);background:var(--paper);view-transition-name:mast;z-index:12}
+header:before{content:"";position:absolute;inset:0 calc(-1 * var(--margin));background:inherit;z-index:-1}
+html:has(#toggle[aria-expanded=true]){overflow:hidden}
+header:has(#toggle[aria-expanded=true]){color:var(--paper);background:var(--ink);border-color:var(--paper)}
+header :is(a,button){color:inherit}
+#index{position:fixed;inset:var(--mast) 0 0;height:calc(100dvh - var(--mast));overflow:auto;grid-template-columns:1fr 1fr;align-content:center;align-content:safe center;padding:3vw var(--margin);column-gap:4vw;counter-reset:item}
+#index a{display:flex;align-items:center;gap:2vw;border-bottom:1px solid var(--line);font-size:min(8vw,19dvh);line-height:1.1;letter-spacing:-.025em;padding:2vh 0;text-decoration:none;white-space:nowrap}
+#index a:before{counter-increment:item;content:counter(item,decimal-leading-zero);font:italic .33em var(--book)}
+#index a[aria-current]{text-decoration:line-through var(--accent) .06em}
+#index a:focus-visible{outline:2px solid var(--paper);outline-offset:-2px}
+#pages .rail{top:calc(var(--mast) + 24px)}
+.nextSheet{display:flex;grid-column:1/-1;align-items:center;justify-content:space-between;gap:12px;border-block:3px double;padding:2vw 0;font:clamp(2rem,8vw,9rem)/1.2 var(--display);text-transform:uppercase;text-decoration:none}
+.nextSheet span{font-family:var(--book)}
+.nextSheet small{font:var(--type-label) var(--mono)}
+@media(max-width:760px){
+ :root{--mast:64px}
+ #index{grid-template-columns:1fr}
+ #index a{font-size:min(13vw,9dvh);gap:6vw;padding:1.4dvh 0}
+ .nextSheet small{max-width:8ch}
+}
+@media(prefers-reduced-motion:no-preference){
+ ::view-transition-old(root){animation:recede .6s ease-in-out both}
+ ::view-transition-new(root){animation:uncover .68s cubic-bezier(.65,0,.2,1) both;mix-blend-mode:normal}
+ @keyframes recede{to{transform:translateY(-9%) scale(.94);opacity:.45}}
+ @keyframes uncover{
+  from{clip-path:polygon(0 100%,15% 104%,34% 101%,46% 103%,70% 100%,90% 104%,100% 101%,100% 110%,0 110%);transform:translateY(6%)}
+  to{clip-path:polygon(0 -6%,15% -2%,34% -5%,46% -3%,70% -6%,90% -2%,100% -5%,100% 110%,0 110%);transform:none}
+ }
+ #pages:not([hidden]){animation:none}
+ #pages .intro h1,#pages .wide article,#pages .rail,#pages .all{animation:impress .6s cubic-bezier(.2,.75,.2,1) backwards}
+ #pages .wide article{animation-delay:.12s}
+ #pages .rail,#pages .all{animation-delay:.22s}
+ @keyframes impress{from{opacity:0;transform:translateY(28px) rotate(-1deg)}}
+ .nextSheet span{transition:transform .3s}
+ .nextSheet:hover span{transform:translateX(-18%)}
+}
+header #toggle[aria-expanded=true]{color:var(--paper)}
+header #toggle[aria-expanded=true]:focus-visible{outline-color:var(--paper)}
+@media(prefers-reduced-motion:no-preference){
+ #pages progress{transform-origin:left;animation:drawLine .75s .24s ease-out backwards}
+ @keyframes drawLine{from{transform:scaleX(0)}}
+ #pages .dates a,#pages li,#pages figure{animation:impress .38s ease-out backwards;animation-delay:var(--arrival)}
+ #pages figure{overflow:hidden}
+ #pages figure img{transition:transform .5s ease-out}
+ #pages figure:hover img{transform:scale(1.04)}
+ #pages .prose p{animation:impress .6s .23s ease-out backwards}
+}

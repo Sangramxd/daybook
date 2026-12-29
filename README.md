@@ -1,4 +1,4 @@
-# Daybook
+# Dummkopf
 
 [Journal](https://sangramxd.github.io/daybook/) · [Goals](https://sangramxd.github.io/daybook/#goals)
 
@@ -17,7 +17,7 @@ Open index.html locally to preview. No installation or build needed.
 
 ## Daily diary
 
-[Write an entry](https://sangramxd.github.io/daybook/#write) to prepare a row. Save draft keeps one draft in local storage on this browser. Anyone using this browser profile can see the saved draft. Preparing and copying a row does not publish it. Paste the row into the entries list in entries.js, then commit. Append rows to keep existing post links stable.
+Append rows in entries.js to keep existing post links stable. The public site is read-only.
 
 The ninth field is a list of finished tasks. The tenth describes the future ambition linked to that goal. Use the same goal name for later updates. Empty goal names are fine for personal notes. The blog, work log, calendar and goals use this shared record.
 

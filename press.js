@@ -2,13 +2,20 @@
 const menu=document.getElementById('index')
 const toggleIndex=document.getElementById('toggle')
 function closeIndex(){
+ if(menu.hidden)return
  menu.hidden=true
+ for(const el of document.body.children)if(el.dataset.folded){el.inert=false;delete el.dataset.folded}
  toggleIndex.setAttribute('aria-expanded','false')
  toggleIndex.firstChild.textContent='Index '
 }
 toggleIndex.onclick=()=>{
  if(!menu.hidden){closeIndex();return}
+ for(const el of document.body.children)if(el.matches('section,#pages,#paper')){
+  el.inert=true
+  el.dataset.folded='1'
+ }
  menu.hidden=false
+ menu.scrollTop=0
  toggleIndex.setAttribute('aria-expanded','true')
  toggleIndex.firstChild.textContent='Close '
 }
@@ -83,3 +90,35 @@ function fitTitle(){
 }
 new ResizeObserver(fitTitle).observe(titleBox)
 document.fonts.ready.then(fitTitle)
+
+const sections=[...menu.querySelectorAll('a')]
+const sectionFor=route=>route==='post'?'blog':sections.some(a=>a.hash==='#'+route)?route:'journal'
+function markSection(route){
+ const current=sectionFor(route)
+ document.body.dataset.section=current
+ for(const a of sections){
+  if(a.hash==='#'+current)a.setAttribute('aria-current','page')
+  else a.removeAttribute('aria-current')
+ }
+}
+function appendNext(route){
+ document.querySelectorAll("#pages .dates a,#pages li,#pages figure").forEach((el,i)=>{
+  el.style.setProperty("--arrival",Math.min(350,i*(route==="calendar"?10:65))+"ms")
+ })
+ const current=sections.findIndex(a=>a.hash==='#'+sectionFor(route))
+ const next=sections[(current+1)%sections.length]
+ document.getElementById('pages').insertAdjacentHTML('beforeend',
+  '<a class="nextSheet" href="'+next.hash+'"><small>Next section</small>'+next.textContent+' <span aria-hidden="true">→</span></a>')
+}
+function turnPage(){
+ const next=location.hash.slice(1).split('/')[0]
+ const same=sectionFor(next)===document.body.dataset.section
+ const update=()=>{
+  navigate()
+  const title=document.querySelector('.inside #pages h1')||titleBox
+  title.tabIndex=-1
+  title.focus({preventScroll:true})
+ }
+ if(same||!document.startViewTransition||matchMedia('(prefers-reduced-motion: reduce)').matches)update()
+ else document.startViewTransition(update)
+}

@@ -2,7 +2,7 @@
 // Use the same goal name to continue a goal. The latest count wins.
 // [date, goal, completed, target, unit, headline, what changed, next step]
 const entries = [
-  ["2026-12-29", "Launch Daybook", 3, 3, "milestones", "Starting a public journal", "Daybook is live on GitHub Pages. Each update records what I finished and how it moves a goal forward.", "Choose the next project to track.", ["Published Daybook on GitHub Pages", "Connected daily updates to milestone progress", "Verified the journal on desktop and mobile"]],
+  ["2026-12-29", "Launch Dummkopf", 3, 3, "milestones", "Starting a public journal", "Dummkopf is live on GitHub Pages. Each update records what I finished and how it moves a goal forward.", "Choose the next project to track.", ["Published Dummkopf on GitHub Pages", "Connected daily updates to milestone progress", "Verified the journal on desktop and mobile"]],
 ]
 
 // Optional ninth item on an entry: a list of completed tasks.
