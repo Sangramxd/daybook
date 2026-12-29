@@ -1,12 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daybook — Progress journal</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;width:min(1080px,90%);background:#faf9f4;color:#202a24;font:16px/1.55 Arial,sans-serif}header,nav,footer,.row{display:flex;align-items:center;justify-content:space-between}header{height:92px}strong{font:bold 26px Georgia;letter-spacing:-1px}strong:before{content:"";display:inline-block;width:28px;height:15px;background:#ff693c;border-radius:30px 30px 0 0;margin-right:9px;border-bottom:3px solid #202a24}a{color:inherit;text-decoration:none}nav{gap:6px;font-size:14px}nav a,button{padding:9px 17px;border-radius:30px}a[aria-current=true],button{background:#202a24;color:white}a:hover{text-decoration:underline}
-section{position:relative;overflow:hidden;border-radius:24px;background:#e5ebd6;padding:48px}small,time,button{font: bold 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}h1,h2,h3{font:normal 38px/1.08 Georgia;margin:0;letter-spacing:-1.2px}h1{font-size:clamp(54px,7vw,88px);letter-spacing:-4px;margin:16px 0}p{margin:0;color:#505b51;max-width:590px}section p{max-width:50%}canvas{position:absolute;right:0;bottom:0;width:48%;height:100%}main{display:grid;grid-template-columns:1.65fr 1fr;gap:7%;margin:52px 0}article{border-top:1px solid #cccfc5;padding:24px 0;margin-top:22px}h3{font-size:30px;margin:16px 0 12px}time{color:#606a60}aside article{background:#ffefd8;padding:24px;border:0;border-radius:18px}aside h3{margin-top:0}progress{appearance:none;border:0;width:100%;height:10px;border-radius:10px;overflow:hidden;margin:18px 0;background:#eadac2}progress::-webkit-progress-bar{background:#eadac2}progress::-webkit-progress-value{background:#f66133}progress::-moz-progress-bar{background:#f66133}button{cursor:pointer;border:none;background:#e5ebd6;color:inherit;font-size:10px}article p+p{margin-top:18px}footer{border-top:1px solid #cccfc5;padding:22px 0;font-size:14px}aside a{font-size:14px;text-decoration:underline}
-@media(max-width:760px){header{height:74px}nav a{padding:7px 12px}section{padding:26px 22px 155px}section p{max-width:none}canvas{width:100%;height:146px}main{display:flex;flex-direction:column;gap:30px;margin:32px 0}main.goals{flex-direction:column-reverse}h2{font-size:32px}.row{flex-wrap:wrap;gap:10px}}
- 
-</style><link rel="stylesheet" href="design.css">
+<link rel="stylesheet" href="design.css">
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
 <section><canvas width="1050" height="580" aria-hidden="true"></canvas><h1></h1><p></p>
 <button class="primary" type="button" aria-controls="feed">View updates →</button></section>
@@ -39,4 +34,27 @@ $('.primary').onclick=()=>{
 }
 onhashchange=()=>{render();if(location.hash.includes('/')) $('#feed').scrollIntoView()}
 render()
+</script>
+<script>
+if (['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) {
+  const overlay = document.createElement('div')
+  overlay.id = 'grid-guide'
+  overlay.setAttribute('aria-hidden', 'true')
+  const syncColumns = () => {
+    const count = Number(getComputedStyle(document.documentElement).getPropertyValue('--columns'))
+    overlay.replaceChildren(...Array.from({length: count}, () => document.createElement('i')))
+  }
+  addEventListener('keydown', event => {
+    if (event.key.toLowerCase() !== 'g' || event.repeat || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest('input, textarea, select, [contenteditable]')) return
+    if (overlay.isConnected) {
+      overlay.remove()
+      removeEventListener('resize', syncColumns)
+    } else {
+      syncColumns()
+      document.body.append(overlay)
+      addEventListener('resize', syncColumns)
+    }
+  })
+}
 </script></html>
