@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daybook — Progress journal</title>
-<link rel="stylesheet" href="design.css?v=d57409c4">
+<link rel="stylesheet" href="design.css?v=f820d729">
 <div id="backdrop" aria-hidden="true"></div>
-<header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
+<header><div id="reading"></div><strong><a href="#journal">Daybook</a></strong>
+<nav aria-label="Diary"><a href="#blog">Blog</a><a href="#goals">Goals</a><a href="#work">Work done</a><a href="#calendar">Calendar</a><a href="#photos">Photos</a></nav></header>
 <section><h1 aria-label="Daily journal">Daily journal</h1><p>What I finished, what I learned and where I’m headed.</p>
 <button class="primary" type="button" aria-controls="feed" aria-live="polite" aria-atomic="true"><span class="label">View updates <span class="arrow">→</span></span><span class="status"></span></button>
 <div id="showcase" aria-hidden="true"></div></section>
@@ -59,24 +60,32 @@
   }
 }
 </script>
+<div id="pages" hidden></div>
 <div id="paper"><details><summary></summary><span></span></details>
 <div id="track"><main><div id="feed" tabindex="-1"></div><aside></aside></main></div>
-<footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source <span class="arrow">↗</span></a></footer></div>
-<script src="motion.js?v=75179d70"></script><script src="entries.js"></script>
+<footer><strong><a href="#journal">Daybook</a></strong><a href="https://github.com/Sangramxd/daybook">View source <span class="arrow">↗</span></a></footer></div>
+<script src="motion.js?v=b0c281b7"></script><script src="entries.js?v=diary1"></script><script src="diary.js?v=fee59bef"></script>
 <script>
 const $=s=>document.querySelector(s)
 const rows=entries.slice().reverse().sort((a,b)=>b[0].localeCompare(a[0]))
-const goals=[...new Set(rows.map(e=>e[1]))]
+const goals=[...new Set(rows.map(e=>e[1]).filter(Boolean))]
 const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')
 function render(){
- const view=location.hash==='#goals',id=Number(location.hash.split('/')[1]),focus=goals[id]
- $('main').className=view?'goals':''
- document.querySelectorAll('nav a').forEach((a,i)=>a.setAttribute('aria-current',String(i===Number(view))))
- $('#feed').innerHTML='<div class="row"><h2>'+(focus?esc(focus):'Latest updates')+'</h2>'+(focus?'<a href="#journal">Show all</a>':'')+'</div>'+rows.filter(e=>!focus||e[1]===focus).map(([date,g,n,t,u,h,note,next])=>
- '<article><div class="row"><time>'+new Date(date+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'</time><button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button></div><h3>'+esc(h)+'</h3><p>'+esc(note)+'</p><p><span><b>Up next · </b>'+esc(next)+'</span></p></article>').join('')
- $('aside').innerHTML='<h2>'+(view?'All goals':'Goal progress')+'</h2>'+goals.map((g,i)=>{
+ const id=Number(location.hash.split('/')[1]),focus=goals[id]
+ const route=location.hash.slice(1).split('/')[0]
+ const inner=Object.hasOwn(pages,route)
+ document.body.classList.toggle('inside',inner)
+ $('#pages').hidden=!inner
+ document.title=inner?pages[route]+' · Daybook':'Daybook — Progress journal'
+ if(inner)renderPage(route)
+ invalidate()
+ document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',String(a.hash==='#'+(route==='post'?'blog':route))))
+ if(inner)return
+ $('#pages').replaceChildren()
+ $('#feed').innerHTML='<div class="row"><h2>'+(focus?esc(focus):'Latest updates')+'</h2>'+(focus?'<a href="#journal">Show all</a>':'')+'</div>'+rows.filter(e=>!focus||e[1]===focus).map(row=>{const [date,g,n,t,u,h,note,next]=row;return '<article><div class="row">'+tag(date)+(g?'<button onclick="location.hash=\'journal/'+goals.indexOf(g)+'\'">'+esc(g)+'</button>':'')+'</div><h3>'+journalLink(row)+'</h3><p>'+esc(note)+'</p>'+(next?'<p><span><b>Up next · </b>'+esc(next)+'</span></p>':'')+'</article>'}).join('')
+ $('aside').innerHTML='<h2>Goal progress</h2>'+goals.map((g,i)=>{
  const [, ,n,t,u,,,next]=rows.find(e=>e[1]===g)
- return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates <span class="arrow">→</span></a></article>'}).join('')
+ return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>' +'<a href="#journal/'+i+'">View updates <span class="arrow">→</span></a></article>'}).join('')
   reveal()
 }
 // Some touch browsers delay :active until after a finger lifts.
@@ -137,7 +146,11 @@ primary.onclick=()=>{
   else if(!nativeEnd)settle()
  }catch{finish()}
 }
-onhashchange=()=>{render();if(location.hash.includes('/')) $('#feed').scrollIntoView()}
+onhashchange=()=>{
+ render()
+ if(location.hash.startsWith('#journal/'))$('#feed').scrollIntoView()
+ else scrollTo(0,0)
+}
 render()
 </script>
 <script>

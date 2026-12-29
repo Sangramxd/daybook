@@ -14,3 +14,19 @@
 3. Commit to main. GitHub Pages publishes the change. Entries and their revision history are public.
 
 Open index.html locally to preview. No installation or build needed.
+
+## Daily diary
+
+[Write an entry](https://sangramxd.github.io/daybook/#write) to prepare a row. Save draft keeps one draft in local storage on this browser. Anyone using this browser profile can see the saved draft. Preparing and copying a row does not publish it. Paste the row into the entries list in entries.js, then commit. Append rows to keep existing post links stable.
+
+The ninth field is a list of finished tasks. The tenth describes the future ambition linked to that goal. Use the same goal name for later updates. Empty goal names are fine for personal notes. The blog, work log, calendar and goals use this shared record.
+
+## VSCO photos
+
+Add your own web-sized photos to a photos directory in this repository. Set vscoProfile in entries.js and add a row to the photos list for each public image, using the original post URL. For example,
+
+```js
+{date:"2026-12-29", file:"photos/morning.webp", caption:"Morning light", url:"https://vsco.co/your-handle/media/post-id"},
+```
+
+Photos appear in the gallery, on the calendar and alongside entries from the same date. This is a manually curated gallery. Files and their metadata are public, so remove location metadata before uploading.

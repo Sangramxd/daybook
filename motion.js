@@ -10,7 +10,7 @@ const observer=new IntersectionObserver(list=>{
 })
 function reveal(){
  observer.disconnect()
- document.querySelectorAll('article').forEach(el=>{
+ document.querySelectorAll('#track article').forEach(el=>{
   const bar=el.querySelector('progress')
   if(bar && bar.value>=bar.max) el.classList.add('done')
   if(el.parentElement.querySelector("article")===el)return
@@ -22,8 +22,8 @@ function reveal(){
  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/86400000
  let streak=0, last=days.find(day=>day<=today)
  if(today-last<=1)while(days.includes(last-streak))streak++
- document.querySelector('summary').textContent=streak+' day streak'
- document.querySelector('details span').textContent=days.length+' writing '+(days.length===1?'day':'days')+' in total. Post daily to keep your streak going.'
+ document.querySelector('#paper summary').textContent=streak+' day streak'
+ document.querySelector('#paper details span').textContent=days.length+' writing '+(days.length===1?'day':'days')+' in total. Post daily to keep your streak going.'
  invalidate()
 }
 // All scroll layers share a single on-demand frame.
@@ -42,7 +42,7 @@ function paint(){
  const y=Math.max(0,scrollY)
  const height=innerHeight
  const distance=Math.max(1,(opening.getBoundingClientRect().bottom+y)*.85)
- const t=noMotion?1:clamp(y/distance)
+ const t=noMotion||document.body.classList.contains('inside')?1:clamp(y/distance)
  const top=track.getBoundingClientRect().top
  const start=parseFloat(getComputedStyle(track.firstElementChild).top)||0
  const progress=noMotion?1:clamp((start-top)/height)
