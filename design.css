@@ -345,3 +345,55 @@ fieldset label {flex:1}
   #pages .intro {padding-bottom:var(--s4)}
   #pages .intro .row {row-gap:var(--s3)}
 }
+
+/* Continuous home, with a direct route from each preview. */
+.inside #chapters { display:none }
+#chapters,.chapter { display:grid; grid-column:1/-1; grid-template-columns:subgrid; min-width:0 }
+#chapters { margin-inline:calc(-1 * var(--margin)); padding-inline:var(--margin) }
+.chapter {
+  min-height:72svh; align-items:center; align-content:center;
+  padding:var(--s6) var(--margin); margin-inline:calc(-1 * var(--margin));
+  row-gap:var(--s5);
+}
+.chapter .copy { grid-column:1/6; display:grid; justify-items:start; gap:var(--s4); min-width:0 }
+.chapter .feature { grid-column:7/-1; min-width:0 }
+.chapter h2 { font-size:clamp(2.5rem,5.7vw,6rem); line-height:1.04; letter-spacing:-.055em }
+.chapter small { font-size:var(--type-label); text-transform:uppercase; font-weight:700; letter-spacing:.08em }
+.chapter :is(p,time) { color:inherit; font-size:var(--type-body); font-weight:400; text-transform:none }
+.work,.album { background:var(--ink); color:var(--paper) }
+.chapter .copy>small { padding-left:var(--s3); border-left:4px solid var(--accent) }
+.explore,#pages .intro a.back {
+  font-size:var(--type-label); color:inherit; font-weight:700; text-decoration:underline;
+  text-underline-offset:6px; text-decoration-color:var(--accent);
+  padding:var(--s2) 0; background:none; border-radius:0;
+}
+#pages .intro a.back { margin-bottom:var(--s4) }
+#feed>.explore,aside>.explore { margin-top:var(--s4) }
+.chapter a:hover { color:inherit; text-decoration-color:var(--accent) }
+.tasks a {
+ display:grid;grid-template-columns:auto 1fr;align-items:baseline;
+ gap:var(--s4);padding-block:var(--s4);border-bottom:1px solid var(--soft);
+ font-size:clamp(1rem,1.65vw,1.6rem);line-height:1.45;
+}
+.tasks span {color:var(--accent)}
+.miniMonth {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:var(--s1)}
+.miniMonth :is(a,small) {display:grid;place-items:center;min-height:44px;aspect-ratio:1.25;width:100%}
+.miniMonth small {color:var(--soft)}
+.miniMonth .logged {background:var(--accent);color:var(--ink);border-radius:12px;font-weight:700}
+.film {display:block;color:var(--line)}
+.film svg {width:100%;display:block}
+.album .photos {grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--s3)}
+.album .photos img {aspect-ratio:3/4;object-fit:cover}
+.album figcaption,.album figcaption time {font-size:var(--type-label);overflow-wrap:anywhere}
+.album figure>a {width:100%}
+#track main {scroll-margin-top:var(--s4)}
+@media(min-width:991px) and (prefers-reduced-motion:no-preference){
+ .scrolling:not(.inside) #track main {align-content:center; padding-bottom:var(--s5)}
+}
+@media(max-width:990px){
+ .chapter {min-height:auto;padding-block:var(--s6)}
+ .chapter .copy,.chapter .feature {grid-column:1/-1}
+ .chapter .copy {gap:var(--s3)}
+ .chapter h2 {font-size:clamp(2.25rem,10vw,4rem)}
+ .miniMonth :is(a,small){aspect-ratio:auto}
+}

@@ -151,3 +151,52 @@ function writeEntry(target,value){
   catch{out.select();$('#copy').textContent='Select and copy'}
  }
 }
+
+function homeLink(route,label){
+ return '<a class="explore" href="#'+route+'">'+label+' <span class="arrow">→</span></a>'
+}
+function homeChapters(){
+ const track=$('#track')
+ track.querySelector('main').id='preview-blog'
+ $('aside').id='preview-goals'
+ const recent=rows.flatMap(r=>tasks(r).map(task=>({task,row:r}))).slice(0,4)
+ const last=rows[0]?.[0]||iso(new Date())
+ const date=day(last)
+ const month=date.toLocaleDateString('en-US',{month:'long',year:'numeric'})
+ const days=new Date(date.getFullYear(),date.getMonth()+1,0).getDate()
+ const counts=new Set([...rows.map(r=>r[0]),...photos.map(p=>p.date)])
+ const marked=[...counts].filter(d=>d.slice(0,7)===last.slice(0,7)).length
+ let grid=['M','T','W','T','F','S','S'].map(d=>'<small>'+d+'</small>').join('')
+ grid+='<i></i>'.repeat((new Date(date.getFullYear(),date.getMonth(),1).getDay()+6)%7)
+ for(let i=1;i<=days;i++){
+  const d=iso(new Date(date.getFullYear(),date.getMonth(),i))
+  grid+='<a class="'+(counts.has(d)?'logged':'')+'" aria-label="'+dateLabel(d)+(counts.has(d)?', recorded':'')+'" href="#calendar/'+d+'">'+i+'</a>'
+ }
+ const shots=[...photos].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,3)
+ const photoArt=shots.length?gallery(shots):`<a class="film" href="#photos" aria-label="Open photo gallery">
+ <svg viewBox="0 0 480 300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2">
+ <rect x="69" y="52" width="342" height="196" rx="8"/>
+ <path d="M93 98V76h24m246 0h24v22M93 202v22h24m246 0h24v-22M222 150h36m-18-18v36"/>
+ <circle cx="240" cy="150" r="64"/><circle cx="240" cy="150" r="81"/>
+ <circle cx="359" cy="102" r="6" fill="var(--accent)" stroke="none"/>
+ </svg></a>`
+ $('#chapters').innerHTML=`
+ <div class="chapter work" id="preview-work" role="region" aria-labelledby="work-title">
+   <div class="copy"><small>Work done</small><h2 id="work-title">What I finished.</h2>
+   ${recent.length?tag(recent[0].row[0]):''}
+   ${homeLink('work','See all work')}</div>
+   <div class="feature tasks">${recent.map(({task,row})=>'<a href="#post/'+entries.indexOf(row)+'"><span aria-hidden="true">✓</span>'+esc(task)+'</a>').join('')||note('No tasks logged yet.')}</div>
+ </div>
+ <div class="chapter monthView" id="preview-calendar" role="region" aria-labelledby="month-title">
+  <div class="copy"><small>Calendar</small><h2 id="month-title">${month}</h2>
+   ${note(marked+(marked===1?' day recorded':' days recorded'))}
+   ${homeLink('calendar/'+last,'Open calendar')}</div>
+  <div class="feature miniMonth">${grid}</div>
+ </div>
+ <div class="chapter album" id="preview-photos" role="region" aria-labelledby="album-title">
+  <div class="copy"><small>Photos</small><h2 id="album-title">Visual diary.</h2>
+  ${note(shots.length?'Moments shared on VSCO.':'No photographs yet.')}
+  ${homeLink('photos','View gallery')}</div>
+  <div class="feature">${photoArt}</div>
+ </div>`
+}
