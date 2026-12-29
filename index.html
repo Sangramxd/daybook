@@ -1,30 +1,32 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Daybook — Progress journal</title>
+<title>Daybook — A creative diary</title>
 <link rel="stylesheet" href="design.css?v=5f242b1e">
-<div id="backdrop" aria-hidden="true"></div>
-<header><div id="reading"></div><strong><a href="#journal">Daybook</a></strong>
-<nav aria-label="Diary"><a href="#blog">Blog</a><a href="#goals">Goals</a><a href="#work">Work done</a><a href="#calendar">Calendar</a><a href="#photos">Photos</a></nav></header>
-<section><h1 aria-label="Daily journal">Daily journal</h1><p>What I finished, what I learned and where I’m headed.</p>
+<link rel="stylesheet" href="press.css?v=3c201df5">
+<header><div id="reading"></div>
+<a href="#calendar" id="issue">No. 001</a>
+<a class="nameplate" href="#journal">Sangram’s Diary</a>
+<button id="toggle" aria-expanded="false" aria-controls="index">Index <i aria-hidden="true"></i></button>
+<nav id="index" aria-label="Diary" hidden>
+<a href="#journal">Front page</a><a href="#blog">Blog</a><a href="#goals">Goals</a><a href="#work">Work done</a><a href="#calendar">Calendar</a><a href="#photos">Photos</a><a href="#write">Write an entry</a>
+</nav></header>
+<section>
+<div id="strip" role="region" aria-label="Featured sections">
+<a class="cut" href="#blog"></a>
+<div id="lead"><small aria-hidden="true">✳</small><h2>Daily journal</h2><p>What I finished, what I learned and where I’m headed.</p>
+<div id="browse"><button aria-label="Previous features">←</button><span id="number" aria-live="polite"></span><button aria-label="Next features">→</button></div>
+</div>
+<a class="cut" href="#goals"></a>
+</div>
+<h1 aria-label="Daybook"><span>Daybook</span></h1>
+<div class="folio"><span>Writing &amp; photography</span>
 <button class="primary" type="button" aria-controls="feed" aria-live="polite" aria-atomic="true"><span class="label">View updates <span class="arrow">→</span></span><span class="status"></span></button>
-<div id="showcase" aria-hidden="true"></div></section>
+<a href="#write">Write an entry ↗</a></div></section>
 <script>
 // Run once, before the external scripts load. The HTML is visible by default.
 {
   const heading = document.querySelector('h1')
   const sentence = document.querySelector('section p')
-  const journal = [heading.textContent, sentence.textContent]
-  function showHeading() {
-    const [title, description] = location.hash === '#goals'
-      ? ['My goals', 'Milestones, progress and the next step for each goal.']
-      : journal
-    heading.setAttribute('aria-label', title)
-    heading.textContent = title
-    sentence.textContent = description
-  }
-  showHeading()
-  addEventListener('hashchange', showHeading)
-
   const preference = matchMedia('(prefers-reduced-motion: reduce)')
   if (!preference.matches && heading.animate) {
     const letters = []
@@ -63,9 +65,9 @@
 <div id="pages" hidden></div>
 <div id="paper"><details><summary></summary><span></span></details>
 <div id="track"><main><div id="feed" tabindex="-1"></div><aside></aside></main></div>
-<div id="chapters"></div>
+<div id="chapters"><div id="showcase" aria-hidden="true"></div></div>
 <footer><strong><a href="#journal">Daybook</a></strong><a href="https://github.com/Sangramxd/daybook">View source <span class="arrow">↗</span></a></footer></div>
-<script src="motion.js?v=b0c281b7"></script><script src="entries.js?v=diary1"></script><script src="diary.js?v=e9d9a175"></script>
+<script src="press.js?v=4d49d8b3"></script><script src="motion.js?v=a93ffde2"></script><script src="entries.js?v=diary1"></script><script src="diary.js?v=b3893aa6"></script>
 <script>
 const $=s=>document.querySelector(s)
 const rows=entries.slice().reverse().sort((a,b)=>b[0].localeCompare(a[0]))
@@ -74,10 +76,12 @@ const esc=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;')
 function render(){
  const id=Number(location.hash.split('/')[1]),focus=location.hash.startsWith('#journal/')?goals[id]:null
  const route=location.hash.slice(1).split('/')[0]
+ closeIndex()
  const inner=Object.hasOwn(pages,route)
  document.body.classList.toggle('inside',inner)
  $('#pages').hidden=!inner
- document.title=inner?pages[route]+' · Daybook':'Daybook — Progress journal'
+ issueDate()
+ document.title=inner?pages[route]+' · Daybook':'Daybook — A creative diary'
  if(inner){
   renderPage(route)
   const origin=route==='post'?'blog':route==='write'?'blog':route
@@ -95,6 +99,8 @@ function render(){
   $('#feed').insertAdjacentHTML('beforeend',homeLink('blog','Read the blog'))
   $('aside').insertAdjacentHTML('beforeend',homeLink('goals','Explore goals'))
   homeChapters()
+  document.querySelector("#chapters #showcase").replaceWith(stage)
+  printEdition()
   reveal()
 }
 // Some touch browsers delay :active until after a finger lifts.

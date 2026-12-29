@@ -27,7 +27,7 @@ function reveal(){
  invalidate()
 }
 // All scroll layers share a single on-demand frame.
-const backdrop=document.querySelector('#backdrop')
+const masthead=document.querySelector('section h1')
 const opening=document.querySelector('section')
 const track=document.querySelector('#track')
 const reading=document.querySelector('#reading')
@@ -41,30 +41,21 @@ function paint(){
  const noMotion=reduced.matches
  const y=Math.max(0,scrollY)
  const height=innerHeight
- const distance=Math.max(1,(opening.getBoundingClientRect().bottom+y)*.85)
- const t=noMotion||document.body.classList.contains('inside')?1:clamp(y/distance)
- const top=track.getBoundingClientRect().top
- const start=parseFloat(getComputedStyle(track.firstElementChild).top)||0
- const progress=noMotion?1:clamp((start-top)/height)
+ const t=noMotion?0:clamp(y/Math.max(1,opening.offsetHeight))
+
  const fullHeight=document.documentElement.scrollHeight
- const travel=Math.min(y,distance)
- // Use the higher-contrast foreground on the blended ink/paper background.
- const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4
- const luminance=[36,28,25].reduce((sum,c,i)=>
-  sum+[.2126,.7152,.0722][i]*linear((c+([255,251,249][i]-c)*t)/255),0)
- document.body.classList.toggle('night',luminance<.179)
- backdrop.style.opacity=1-t
- backdrop.style.transform='translateY('+(-travel*.18)+'px)'
- stage.style.transform=noMotion?'none':'translateY('+(-travel*(innerWidth<=760 ? .035 : .22))+'px)'
+ const art=stage.getBoundingClientRect()
+ const rotation=noMotion?0:clamp((height-art.top)/(height+art.height))
+ masthead.style.setProperty('--drift',Math.round(t*12)+'px')
+ opening.style.setProperty('--offset',t*2.6+'%')
+ opening.style.setProperty('--turn',t*160+'deg')
  reading.style.transform='scaleX('+clamp(y/Math.max(1,fullHeight-height))+')'
- track.style.setProperty('--step',clamp((progress-.12)/.55))
- track.style.setProperty('--fill',clamp((progress-.23)/.74))
- if(active&&!document.hidden&&!noMotion)scene?.draw(t)
+ if(active&&!document.hidden&&!noMotion)scene?.draw(rotation)
 }
 addEventListener('scroll',invalidate,{passive:true})
 addEventListener('resize',invalidate)
 new ResizeObserver(invalidate).observe(track)
-document.querySelector('details').addEventListener('toggle',invalidate)
+document.querySelector('#paper details').addEventListener('toggle',invalidate)
 
 // Wait for the first text paint. No renderer or textures for reduced motion.
 const stage=document.querySelector('#showcase')

@@ -187,6 +187,10 @@ function homeChapters(){
    ${homeLink('work','See all work')}</div>
    <div class="feature tasks">${recent.map(({task,row})=>'<a href="#post/'+entries.indexOf(row)+'"><span aria-hidden="true">✓</span>'+esc(task)+'</a>').join('')||note('No tasks logged yet.')}</div>
  </div>
+ <div class="prints" role="region" aria-label="Art collection">
+ <div class="copy"><small>From the print drawer</small><h2>Three views<br>of Fuji.</h2><p>Woodblock prints by Katsushika Hokusai, from the collection of The Metropolitan Museum of Art.</p>
+ <a class="explore" href="https://www.metmuseum.org/art/collection/search/36490">See the original ↗</a></div>
+ <div id="showcase" aria-hidden="true"></div></div>
  <div class="chapter monthView" id="preview-calendar" role="region" aria-labelledby="month-title">
   <div class="copy"><small>Calendar</small><h2 id="month-title">${month}</h2>
    ${note(marked+(marked===1?' day recorded':' days recorded'))}
