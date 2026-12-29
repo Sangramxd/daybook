@@ -8,8 +8,10 @@ section{position:relative;overflow:hidden;border-radius:24px;background:#e5ebd6;
  
 </style><link rel="stylesheet" href="design.css">
 <header><div id="reading"></div><strong>Daybook</strong><nav><a href="#journal">Journal</a><a href="#goals">Goals</a></nav></header>
-<section><canvas width="1050" height="580" aria-hidden="true"></canvas><details><summary></summary><span></span></details><h1></h1><p></p></section>
-<main><div id="feed"></div><aside></aside></main>
+<section><canvas width="1050" height="580" aria-hidden="true"></canvas><h1></h1><p></p>
+<button class="primary" type="button" aria-controls="feed">View updates →</button></section>
+<details><summary></summary><span></span></details>
+<main><div id="feed" tabindex="-1"></div><aside></aside></main>
 <footer><strong>Daybook</strong><a href="https://github.com/Sangramxd/daybook">View source ↗</a></footer>
 <script src="motion.js"></script><script src="entries.js"></script>
 <script>
@@ -30,5 +32,11 @@ function render(){
  return '<article><h3>'+esc(g)+'</h3><div class="row">'+esc(n+' of '+t+' '+u)+'<b>'+(n>=t?'Complete':Math.round(n/t*100)+'%')+'</b></div><progress aria-label="Progress" value="'+Number(n)+'" max="'+Number(t)+'"></progress>'+(view?'<p>'+esc(next)+'</p><br>':'')+'<a href="#journal/'+i+'">View updates →</a></article>'}).join('')
   reveal()
 }
-onhashchange=render;render()
+$('.primary').onclick=()=>{
+ const feed=$('#feed')
+ feed.focus({preventScroll:true})
+ feed.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'})
+}
+onhashchange=()=>{render();if(location.hash.includes('/')) $('#feed').scrollIntoView()}
+render()
 </script></html>

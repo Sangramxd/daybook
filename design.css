@@ -40,3 +40,33 @@ details[open] span{display:block;margin-top:8px}
 }
 @media(prefers-reduced-motion:reduce){progress{transition:none}button:active,summary:active,article:hover progress{transform:none}}
 @media(prefers-reduced-motion:no-preference){.pending:not(.enter){opacity:0}.enter progress{animation-fill-mode:backwards}}
+
+/* Opening screen */
+header{height:clamp(74px,10svh,92px)}
+header strong{font-size:23px}
+nav a,nav a[aria-current=true]{background:none;color:var(--ink);padding:8px 0}
+nav{gap:26px}
+nav a[aria-current=true]{text-decoration:underline;text-underline-offset:6px}
+section{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ min-height:calc(100svh - clamp(74px,10svh,92px));
+ text-align:center;padding:44px 0 clamp(130px,23svh,260px);
+ background:none;border-radius:0
+}
+section h1{font-size:clamp(3rem,10vw,8.5rem);letter-spacing:-.059em;line-height:1.04;margin:0}
+section p{max-width:100%;font:clamp(17px,1.55vw,22px)/1.5 Arial,sans-serif;margin:24px auto 32px;text-wrap:balance}
+.primary{background:var(--ink);color:white;font:600 16px/1.4 Arial,sans-serif;letter-spacing:0;text-transform:none;padding:17px 32px;transition:background .18s}
+.primary:hover{background:#41413e;box-shadow:none}
+section canvas{
+ width:100%;height:min(21svh,210px);pointer-events:none;opacity:.38;
+ mask-image:linear-gradient(to bottom,transparent,#000 40%),linear-gradient(to right,transparent,#000 25%,#000 85%,transparent);
+ mask-composite:intersect
+}
+section+details{margin-top:34px;max-width:100%}
+#feed{scroll-margin-top:32px;outline:none}
+@media(max-width:760px){
+ section h1{font-size:clamp(42px,15vw,88px)}
+ section p{max-width:330px;margin:20px auto 28px}
+ section canvas{height:min(19svh,146px)}
+ nav{gap:18px}
+}
